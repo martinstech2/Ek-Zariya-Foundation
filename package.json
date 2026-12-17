@@ -1,0 +1,17 @@
+{
+  "name": "ek-zariya-foundation",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node src/build.mjs && if [ \"$VERCEL_ENV\" = \"preview\" ]; then SCREEN_REVIEW=1 node tests/browser.mjs || echo \"Review browser logs\"; fi",
+    "test": "node --test tests/site.test.mjs",
+    "start": "node src/serve.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@sparticuz/chromium": "133.0.0",
+    "playwright-core": "1.50.1"
+  }
+}
