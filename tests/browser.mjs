@@ -63,11 +63,14 @@ try {
           assert.equal(await page.locator('dialog[open]').count(),1);
           const storyImage = page.locator('dialog[open] img');
           await storyImage.waitFor({state:'visible'});
-          await page.waitForFunction(()=>{
-            const img = document.querySelector('dialog[open] img');
-            return img?.complete && img.naturalWidth > 0;
+          await storyImage.evaluate(async img=>{
+            if(!img.complete) await new Promise((resolve,reject)=>{
+              img.addEventListener('load',resolve,{once:true});
+              img.addEventListener('error',()=>reject(new Error(img.src)),{once:true});
+            });
+            if(!img.naturalWidth) throw new Error('Missing portrait '+img.src);
+            await img.decode();
           });
-          await storyImage.evaluate(img=>img.decode());
           await page.keyboard.press('Escape');
           assert(await button.evaluate(b=>document.activeElement===b));
         }

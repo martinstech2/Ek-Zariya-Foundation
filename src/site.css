@@ -545,4 +545,3 @@ footer a:hover,footer nav [aria-current]{color:white;text-decoration:underline;t
   .hero-traits li{flex-direction:column;text-align:center}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
-
