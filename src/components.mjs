@@ -61,6 +61,16 @@ export const mailLink = `<a href="mailto:${contact.email}">${contact.email}</a>`
 function footer(path) {
   const isContact = path==='/contact-us';
   return `<footer>
+    <svg width="0" height="0" aria-hidden="true" class="logo-filter">
+      <defs>
+        <filter id="footer-ink" color-interpolation-filters="sRGB">
+          <feColorMatrix type="matrix" values="0 0 -1.55 0 1.48
+            .08 -1.63 0 0 1.48
+            -1.55 0 0 0 1.48
+            0 0 0 1 0"/>
+        </filter>
+      </defs>
+    </svg>
     <div class="wrap footer-grid">
       <div class="footer-brand">${logo}
         <p>Medical care and everyday support for patients, families and their communities.</p>

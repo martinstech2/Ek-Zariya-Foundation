@@ -25,3 +25,6 @@ for(const [route,render] of routes) {
   writeFileSync('dist'+(route==='/'?'/index':route)+'.html',html);
 }
 console.log('Built six pages and a 404 page.');
+
+// Check the build before making each Vercel preview available for review.
+if (process.env.VERCEL_ENV === 'preview') await import('../tests/browser.mjs');

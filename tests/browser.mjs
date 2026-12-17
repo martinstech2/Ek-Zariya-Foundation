@@ -1,7 +1,6 @@
 // Run after building the local static output. All requests stay within the test fixture.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { pages } from '../src/components.mjs';
 
@@ -10,21 +9,19 @@ let browser;
 const issues = [];
 const base = 'http://127.0.0.1:3784';
 const routes = Object.keys(pages);
-const screens = process.env.SCREEN_REVIEW === '1';
 try {
   const binary = (await import('@sparticuz/chromium')).default;
   browser = await chromium.launch({args:['--no-sandbox','--disable-setuid-sandbox','--disable-dev-shm-usage','--disable-gpu','--no-zygote'],executablePath:await binary.executablePath(),headless:true});
-  const context=await browser.newContext({deviceScaleFactor:0.55,viewport:{width:1440,height:920},reducedMotion:'reduce'});
+  const context=await browser.newContext({deviceScaleFactor:1,viewport:{width:1440,height:920},reducedMotion:'reduce'});
   const page=await context.newPage();
   const network=[];
   page.on('pageerror',e=>issues.push('Runtime '+String(e)));
   page.on('request',r=>{if(r.method()!=='GET') network.push(r.method());});
   await page.route(/^https?:\/\//,route=>route.request().url().startsWith(base+'/')?route.continue():route.abort());
   page.setDefaultTimeout(12000);
-  if(screens)mkdirSync('dist/review',{recursive:true});
-  for(const width of [1440,1024,768,390,320,1920]){
+  for(const width of [1440,1280,1161,1024,961,960,820,768,761,600,414,390,375,320,1920]){
     await page.setViewportSize({width,height:900});
-    for(const [index,route] of routes.entries()){
+    for(const route of routes){
       await page.goto(base+route,{waitUntil:'domcontentloaded'});
       const layout=await page.evaluate(async()=>{
         await document.fonts.ready;
@@ -61,6 +58,7 @@ try {
         for(const button of await page.locator('[data-story]').all()) {
           await button.click();
           assert.equal(await page.locator('dialog[open]').count(),1);
+          await page.locator('dialog[open] img').evaluate(img=>img.decode());
           await page.keyboard.press('Escape');
           assert(await button.evaluate(b=>document.activeElement===b));
         }
@@ -92,24 +90,9 @@ try {
     }
     console.log('Checked six routes at '+width+'px');
   }
-  console.log('Layout review:',JSON.stringify(issues));
+  assert.deepEqual(issues,[]);
+  console.log('All six pages passed layout and image checks at 15 widths.');
   console.log('Interactions passed at 390px and 1440px');
-  if(screens) {
-    for (const width of [1440,390,768]) {
-      await page.setViewportSize({width,height:900});
-      for (const [index,route] of routes.entries()) {
-        await page.goto(base+route,{waitUntil:'domcontentloaded'});
-        await page.evaluate(async()=>{
-          await document.fonts.ready;
-          await Promise.all([...document.images].filter(el=>!el.closest('dialog')).map(el=>{el.loading='eager';return el.decode();}));
-        });
-        const shot=await page.screenshot({type:'jpeg',quality:78,fullPage:true,timeout:12000});
-        const chunks=shot.toString('base64').match(/.{1,40000}/g);
-        for (const [n,chunk] of chunks.entries()) writeFileSync('dist/review/'+index+'-'+width+'-'+n+'.txt',chunks.length+' '+chunk);
-        console.log('Review capture',index,width,shot.length);
-      }
-    }
-  }
 } finally {
   if(browser) await browser.close();
   server.kill();

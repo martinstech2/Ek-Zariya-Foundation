@@ -6,6 +6,8 @@ This is a static, six-page site for EK Zariya Foundation. Each page has its own 
 
 Use Node.js 22 or newer. Build with `npm run build`, then start a local server with `npm start` and visit http://127.0.0.1:3784. The generated `dist` directory is disposable. Run `npm test` to rebuild and check routes, asset paths, controls and the contact form.
 
+On Vercel preview builds the browser checks run automatically. They test all six pages at 15 widths, including interactive checks at 390 and 1440 pixels. To run them locally on Linux, install the development dependencies with `npm install`, build, then use `npm run test:browser` with port 3784 available. The checks keep requests on the local test server, so the third-party map is excluded.
+
 - `src/components.mjs` contains shared navigation, contact details and layout components.
 - `src/home-about.mjs` contains Home and About Us.
 - `src/programs.mjs` contains How We Help and Get Involved.
@@ -23,6 +25,6 @@ The query parameter `subject` preselects one of the listed inquiry categories. N
 
 ## Assets
 
-The official header and footer use the same uploaded logo file. Most photography comes from the supplied WebP sets. Additional illustrative photographs fill missing Home and Contact Us slots. Six tightly framed supplied scenes have extra headroom added. Site images retain their natural proportions. DM Sans, Caveat and Lora are locally hosted with their OFL notices. The icon paths come from Lucide and include its license.
+The official header and footer use the same uploaded logo file. Most photography comes from the supplied WebP sets. Additional AI-generated illustrative photographs fill missing Home and Contact Us slots. Six tightly framed supplied scenes have extra headroom added. Site images retain their natural proportions. DM Sans, Caveat and Lora are locally hosted with their OFL notices. The icon paths come from Lucide and include its license.
 
 The preview branch is `build/foundation-website`. A change to `main` deploys to production on the existing connected Vercel project.

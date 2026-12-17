@@ -3,12 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node src/build.mjs && if [ \"$VERCEL_ENV\" = \"preview\" ]; then SCREEN_REVIEW=1 node tests/browser.mjs || echo \"Review browser logs\"; fi",
+    "build": "node src/build.mjs",
     "test": "node --test tests/site.test.mjs",
-    "start": "node src/serve.mjs"
-  },
-  "engines": {
-    "node": ">=20"
+    "start": "node src/serve.mjs",
+    "test:browser": "node tests/browser.mjs"
   },
   "devDependencies": {
     "@sparticuz/chromium": "133.0.0",
