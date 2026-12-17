@@ -43,7 +43,10 @@ moreButton?.addEventListener('click',()=>{
 });
 for(const opener of document.querySelectorAll('[data-story]')) {
   const dialog = document.getElementById(opener.dataset.story);
-  opener.addEventListener('click',()=>dialog.showModal());
+  opener.addEventListener('click',()=>{
+    dialog.querySelector('img').loading = 'eager';
+    dialog.showModal();
+  });
   dialog.querySelector('.close-story').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('click',event=>{ if (event.target===dialog) dialog.close(); });
   dialog.addEventListener('close',()=>opener.focus({preventScroll:true}));

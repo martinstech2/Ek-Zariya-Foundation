@@ -32,7 +32,10 @@ try {
         const overflow = [...document.querySelectorAll('main *,footer *,header *')].filter(el=>el.clientWidth && el.scrollWidth>el.clientWidth+2 && el.tagName!=='TEXTAREA').slice(0,4).map(el=>el.className?.baseVal || el.className || el.tagName);
         return [document.documentElement.scrollWidth-innerWidth,bad.map(i=>i.src.split('/').at(-1)),overflow];
       });
-      if(layout[0]||layout[1].length || layout[2].length) issues.push([width,route,layout]);
+      if(layout[0]||layout[1].length || layout[2].length) {
+        issues.push([width,route,layout]);
+        console.error('Layout error',width,route,JSON.stringify(layout));
+      }
       if (![390,1440].includes(width))continue;
       if(width===390){
         await page.click('.menu-toggle');
@@ -58,7 +61,13 @@ try {
         for(const button of await page.locator('[data-story]').all()) {
           await button.click();
           assert.equal(await page.locator('dialog[open]').count(),1);
-          await page.locator('dialog[open] img').evaluate(img=>img.decode());
+          const storyImage = page.locator('dialog[open] img');
+          await storyImage.waitFor({state:'visible'});
+          await page.waitForFunction(()=>{
+            const img = document.querySelector('dialog[open] img');
+            return img?.complete && img.naturalWidth > 0;
+          });
+          await storyImage.evaluate(img=>img.decode());
           await page.keyboard.press('Escape');
           assert(await button.evaluate(b=>document.activeElement===b));
         }
