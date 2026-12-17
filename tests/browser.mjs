@@ -13,8 +13,8 @@ const routes = Object.keys(pages);
 const screens = process.env.SCREEN_REVIEW === '1';
 try {
   const binary = (await import('@sparticuz/chromium')).default;
-  browser = await chromium.launch({args:[...binary.args.filter(arg=>!arg.includes('use-gl')&&!arg.includes('use-angle')&&!arg.includes('single-process')), '--disable-gpu','--disable-dev-shm-usage','--disable-software-rasterizer'],executablePath:await binary.executablePath(),headless:true});
-  const context=await browser.newContext({viewport:{width:1440,height:920},reducedMotion:'reduce'});
+  browser = await chromium.launch({args:['--no-sandbox','--disable-setuid-sandbox','--disable-dev-shm-usage','--disable-gpu','--no-zygote'],executablePath:await binary.executablePath(),headless:true});
+  const context=await browser.newContext({deviceScaleFactor:0.55,viewport:{width:1440,height:920},reducedMotion:'reduce'});
   const page=await context.newPage();
   const network=[];
   page.on('pageerror',e=>issues.push('Runtime '+String(e)));
@@ -36,19 +36,6 @@ try {
         return [document.documentElement.scrollWidth-innerWidth,bad.map(i=>i.src.split('/').at(-1)),overflow];
       });
       if(layout[0]||layout[1].length || layout[2].length) issues.push([width,route,layout]);
-      if (screens && [1440,768,390].includes(width) && !issues.includes('Screenshot timed out')) {
-        try {
-        const shot=await page.screenshot({type:'jpeg',quality:78,fullPage:true,timeout:15000});
-        const small=await page.evaluate(async([jpeg,w])=>{
-          const img=new Image();img.src='data:image/jpeg;base64,'+jpeg;await img.decode();
-          const canvas=document.createElement('canvas');canvas.width=w;canvas.height=w*img.height/img.width;
-          canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
-          return canvas.toDataURL('image/jpeg',.8).split(',')[1];
-        },[shot.toString('base64'),width===1440?840:width===768?510:330]);
-        const chunks = small.match(/.{1,28000}/g);
-        for (const [n,chunk] of chunks.entries())writeFileSync('dist/review/'+index+'-'+width+'-'+n+'.txt',chunks.length+' '+chunk);
-        } catch(e) { console.log('Error during capture',e.message);issues.push('Screenshot timed out'); }
-      }
       if (![390,1440].includes(width))continue;
       if(width===390){
         await page.click('.menu-toggle');
@@ -107,6 +94,22 @@ try {
   }
   console.log('Layout review:',JSON.stringify(issues));
   console.log('Interactions passed at 390px and 1440px');
+  if(screens) {
+    for (const width of [1440,390,768]) {
+      await page.setViewportSize({width,height:900});
+      for (const [index,route] of routes.entries()) {
+        await page.goto(base+route,{waitUntil:'domcontentloaded'});
+        await page.evaluate(async()=>{
+          await document.fonts.ready;
+          await Promise.all([...document.images].filter(el=>!el.closest('dialog')).map(el=>{el.loading='eager';return el.decode();}));
+        });
+        const shot=await page.screenshot({type:'jpeg',quality:78,fullPage:true,timeout:12000});
+        const chunks=shot.toString('base64').match(/.{1,40000}/g);
+        for (const [n,chunk] of chunks.entries()) writeFileSync('dist/review/'+index+'-'+width+'-'+n+'.txt',chunks.length+' '+chunk);
+        console.log('Review capture',index,width,shot.length);
+      }
+    }
+  }
 } finally {
   if(browser) await browser.close();
   server.kill();
